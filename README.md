@@ -23,6 +23,9 @@ npm start
 
 # Or run with auto-reload during development
 npm run dev
+
+# Run the automated API integration tests
+npm test
 ```
 
 The server starts at:
@@ -86,3 +89,12 @@ On first run, it automatically creates a local SQLite database (`data/taskflow.d
 ## CORS Configuration
 
 CORS is enabled for all origins by default, so your Angular app (e.g., `http://localhost:4200`) can call this API directly without CORS errors.
+
+---
+
+## Angular Reference Starter Kit (`angular-examples/`)
+
+Ready-to-copy TypeScript files matching this API's exact contracts:
+- `angular-examples/taskflow.models.ts` — Typed interfaces (`Project`, `Task`, `Comment`, `User`, `PaginatedResponse`)
+- `angular-examples/auth.interceptor.ts` — Functional `HttpInterceptorFn` for attaching JWT Bearer tokens
+- `angular-examples/taskflow-api.service.ts` — Complete `HttpClient` service covering `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HttpParams`, and `FormData` image upload
