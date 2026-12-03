@@ -1,7 +1,9 @@
 const express = require('express');
 const cors = require('cors');
+const authRouter = require('./routes/auth');
 const projectsRouter = require('./routes/projects');
 const tasksRouter = require('./routes/tasks');
+const commentsRouter = require('./routes/comments');
 const { uploadsDir } = require('./middleware/upload');
 
 const app = express();
@@ -22,6 +24,9 @@ app.get('/', (req, res) => {
     message: 'TaskFlow API is running',
     docs: 'See API_DOCS.md or import postman_collection.json',
     endpoints: [
+      'POST /api/auth/register',
+      'POST /api/auth/login',
+      'GET /api/auth/me',
       'GET /api/projects',
       'GET /api/projects/:id',
       'POST /api/projects',
@@ -35,14 +40,19 @@ app.get('/', (req, res) => {
       'PATCH /api/tasks/:id/status',
       'POST /api/tasks/:id/image',
       'DELETE /api/tasks/:id',
+      'GET /api/tasks/:taskId/comments',
+      'POST /api/tasks/:taskId/comments',
+      'DELETE /api/comments/:id',
       'GET /uploads/:filename',
     ],
   });
 });
 
 // Routes
+app.use('/api/auth', authRouter);
 app.use('/api/projects', projectsRouter);
 app.use('/api', tasksRouter);
+app.use('/api', commentsRouter);
 
 // 404 handler
 app.use((req, res) => {

@@ -43,6 +43,13 @@ On first run, it automatically creates a local SQLite database (`data/taskflow.d
 
 ## Currently Implemented Endpoints
 
+### Authentication (JWT / Bearer Token)
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/auth/register` | Register a new user and receive a JWT token |
+| `POST` | `/api/auth/login` | Log in and receive a JWT token (demo: `demo@taskflow.dev` / `password123`) |
+| `GET` | `/api/auth/me` | **Protected** — Get logged-in user profile (`Authorization: Bearer <token>`) |
+
 ### Projects
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
@@ -64,6 +71,13 @@ On first run, it automatically creates a local SQLite database (`data/taskflow.d
 | `POST` | `/api/tasks/:id/image` | Upload or replace a task's image (`multipart/form-data`, `.jpg/.jpeg/.png/.webp`, max 2 MB) |
 | `DELETE` | `/api/tasks/:id` | Delete a task (and its uploaded image file) |
 | `GET` | `/uploads/:filename` | Serve an uploaded image directly (use `task.imageUrl` in `<img [src]="task.imageUrl">`) |
+
+### Comments
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/tasks/:taskId/comments` | List comments on a task |
+| `POST` | `/api/tasks/:taskId/comments` | Add a comment to a task (uses logged-in user if Bearer token is sent) |
+| `DELETE` | `/api/comments/:id` | Delete a comment by ID |
 
 ---
 
