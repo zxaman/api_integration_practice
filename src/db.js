@@ -10,6 +10,9 @@ if (!fs.existsSync(dataDir)) {
 const dbPath = path.join(dataDir, 'taskflow.db');
 const db = new DatabaseSync(dbPath);
 
+// Enable foreign key constraints
+db.exec('PRAGMA foreign_keys = ON;');
+
 // Initialize tables
 db.exec(`
   CREATE TABLE IF NOT EXISTS projects (
@@ -20,13 +23,27 @@ db.exec(`
     createdAt TEXT NOT NULL,
     updatedAt TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS tasks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    projectId INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo', 'in_progress', 'done')),
+    priority TEXT NOT NULL DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high')),
+    dueDate TEXT DEFAULT NULL,
+    imagePath TEXT DEFAULT NULL,
+    createdAt TEXT NOT NULL,
+    updatedAt TEXT NOT NULL,
+    FOREIGN KEY (projectId) REFERENCES projects(id) ON DELETE CASCADE
+  );
 `);
 
 // Seed sample projects if the table is empty
-const countRow = db.prepare('SELECT COUNT(*) AS count FROM projects').get();
-if (countRow.count === 0) {
+const projectCount = db.prepare('SELECT COUNT(*) AS count FROM projects').get();
+if (projectCount.count === 0) {
   const now = new Date().toISOString();
-  const insert = db.prepare(`
+  const insertProject = db.prepare(`
     INSERT INTO projects (name, description, status, createdAt, updatedAt)
     VALUES (?, ?, ?, ?, ?)
   `);
@@ -56,7 +73,57 @@ if (countRow.count === 0) {
   ];
 
   for (const project of seedProjects) {
-    insert.run(...project);
+    insertProject.run(...project);
+  }
+}
+
+// Seed sample tasks if the table is empty
+const taskCount = db.prepare('SELECT COUNT(*) AS count FROM tasks').get();
+if (taskCount.count === 0) {
+  const now = new Date().toISOString();
+  const insertTask = db.prepare(`
+    INSERT INTO tasks (projectId, title, description, status, priority, dueDate, imagePath, createdAt, updatedAt)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  const seedTasks = [
+    [
+      1,
+      'Build Projects List Component',
+      'Call GET /api/projects with HttpParams for search and pagination.',
+      'done',
+      'high',
+      '2026-12-10',
+      null,
+      now,
+      now,
+    ],
+    [
+      1,
+      'Create Task Form with Image Upload',
+      'Use FormData to POST a task with an image attachment and validate file size/type.',
+      'in_progress',
+      'high',
+      '2026-12-15',
+      null,
+      now,
+      now,
+    ],
+    [
+      2,
+      'Design Product Card Layout',
+      'Display product images fetched from the API.',
+      'todo',
+      'medium',
+      '2026-12-20',
+      null,
+      now,
+      now,
+    ],
+  ];
+
+  for (const task of seedTasks) {
+    insertTask.run(...task);
   }
 }
 

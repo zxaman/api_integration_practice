@@ -43,6 +43,7 @@ On first run, it automatically creates a local SQLite database (`data/taskflow.d
 
 ## Currently Implemented Endpoints
 
+### Projects
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/projects` | List all projects (supports `search`, `status`, `sort`, `page`, `limit`) |
@@ -52,7 +53,17 @@ On first run, it automatically creates a local SQLite database (`data/taskflow.d
 | `PATCH` | `/api/projects/:id` | Partial update of an existing project |
 | `DELETE` | `/api/projects/:id` | Delete a project by ID |
 
-*(Next phase: Tasks CRUD + Image Upload & Validation with `multipart/form-data`.)*
+### Tasks & Image Upload
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/projects/:projectId/tasks` | List tasks for a project (supports `search`, `status`, `priority`, `sort`, `page`, `limit`) |
+| `POST` | `/api/projects/:projectId/tasks` | Create a task (`application/json` or `multipart/form-data` with optional `image`) |
+| `GET` | `/api/tasks/:id` | Get a single task by ID (includes `imageUrl`) |
+| `PUT` | `/api/tasks/:id` | Full update of a task |
+| `PATCH` | `/api/tasks/:id/status` | Quick partial update of a task's `status` |
+| `POST` | `/api/tasks/:id/image` | Upload or replace a task's image (`multipart/form-data`, `.jpg/.jpeg/.png/.webp`, max 2 MB) |
+| `DELETE` | `/api/tasks/:id` | Delete a task (and its uploaded image file) |
+| `GET` | `/uploads/:filename` | Serve an uploaded image directly (use `task.imageUrl` in `<img [src]="task.imageUrl">`) |
 
 ---
 

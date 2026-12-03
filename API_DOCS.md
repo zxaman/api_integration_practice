@@ -293,3 +293,197 @@ this.http.patch('http://localhost:3000/api/projects/1', {
 // DELETE
 this.http.delete('http://localhost:3000/api/projects/1');
 ```
+
+---
+
+## 2. Tasks & Image Upload
+
+### Task Fields
+
+| Field | Type | Required | Validation / Rules |
+| :--- | :--- | :--- | :--- |
+| `id` | `number` | Auto | Positive integer primary key |
+| `projectId` | `number` | Auto (from URL) | Must reference an existing project |
+| `title` | `string` | Yes | 3–150 characters (trimmed) |
+| `description` | `string` | No | Optional string, max 1000 characters (defaults to `""`) |
+| `status` | `string` | No | `"todo"`, `"in_progress"`, or `"done"` (defaults to `"todo"`) |
+| `priority` | `string` | No | `"low"`, `"medium"`, or `"high"` (defaults to `"medium"`) |
+| `dueDate` | `string \| null` | No | Optional date in `YYYY-MM-DD` format |
+| `image` *(upload field)* | `File` | Optional on create / Required on `/image` | Only `.jpg`, `.jpeg`, `.png`, `.webp` — **max 2 MB** |
+| `imageUrl` *(response)* | `string \| null` | Auto | Full URL to view the uploaded image (e.g., `http://localhost:3000/uploads/...`) |
+| `createdAt` | `string` | Auto | ISO-8601 UTC timestamp |
+| `updatedAt` | `string` | Auto | ISO-8601 UTC timestamp |
+
+---
+
+### 2.1 List Tasks for a Project
+
+- **Method:** `GET`
+- **URL:** `/api/projects/:projectId/tasks`
+- **Full URL:** `http://localhost:3000/api/projects/1/tasks`
+
+#### Query Parameters (All Optional)
+`search`, `status` (`todo` | `in_progress` | `done`), `priority` (`low` | `medium` | `high`), `sort` (`id`, `title`, `status`, `priority`, `dueDate`, `createdAt`, `updatedAt`, prefix `-` for DESC), `page`, `limit` (1–50).
+
+#### Success Response (`200 OK`)
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "projectId": 1,
+      "title": "Build Projects List Component",
+      "description": "Call GET /api/projects with HttpParams for search and pagination.",
+      "status": "done",
+      "priority": "high",
+      "dueDate": "2026-12-10",
+      "imageUrl": "http://localhost:3000/uploads/173322-mockup.png",
+      "createdAt": "2026-12-03T06:00:00.000Z",
+      "updatedAt": "2026-12-03T06:00:00.000Z"
+    }
+  ],
+  "pagination": {
+    "total": 2,
+    "page": 1,
+    "limit": 10,
+    "totalPages": 1
+  }
+}
+```
+
+---
+
+### 2.2 Create a Task (with Optional Image Upload)
+
+Accepts **either** `application/json` **or** `multipart/form-data` (use `form-data` in Postman when uploading an image).
+
+- **Method:** `POST`
+- **URL:** `/api/projects/:projectId/tasks`
+- **Full URL:** `http://localhost:3000/api/projects/1/tasks`
+
+#### Postman `form-data` Fields
+| Key | Type | Example |
+| :--- | :--- | :--- |
+| `title` | Text | `Design Login Screen` |
+| `description` | Text | `Attach UI mockup for review` |
+| `status` | Text | `todo` |
+| `priority` | Text | `high` |
+| `dueDate` | Text | `2026-12-25` |
+| `image` | **File** | *(select a `.jpg`, `.jpeg`, `.png`, or `.webp` file <= 2 MB)* |
+
+#### Success Response (`201 Created`)
+
+```json
+{
+  "success": true,
+  "message": "Task created successfully",
+  "data": {
+    "id": 4,
+    "projectId": 1,
+    "title": "Design Login Screen",
+    "description": "Attach UI mockup for review",
+    "status": "todo",
+    "priority": "high",
+    "dueDate": "2026-12-25",
+    "imageUrl": "http://localhost:3000/uploads/173322-mockup.png",
+    "createdAt": "2026-12-03T06:30:00.000Z",
+    "updatedAt": "2026-12-03T06:30:00.000Z"
+  }
+}
+```
+
+#### Image Validation Error (`400 Bad Request`)
+
+```json
+{
+  "success": false,
+  "message": "Validation failed",
+  "errors": {
+    "image": "Only .jpg, .jpeg, .png, and .webp image files are allowed"
+  }
+}
+```
+
+---
+
+### 2.3 Get Single Task by ID
+
+- **Method:** `GET`
+- **URL:** `/api/tasks/:id`
+- **Full URL:** `http://localhost:3000/api/tasks/1`
+
+Returns `200 OK` with the task object including `imageUrl`.
+
+---
+
+### 2.4 Full Update a Task (`PUT`)
+
+- **Method:** `PUT`
+- **URL:** `/api/tasks/:id`
+- **Headers:** `Content-Type: application/json`
+
+```json
+{
+  "title": "Updated Task Title",
+  "description": "Updated details",
+  "status": "in_progress",
+  "priority": "high",
+  "dueDate": "2026-12-28"
+}
+```
+
+---
+
+### 2.5 Update Task Status Only (`PATCH`)
+
+- **Method:** `PATCH`
+- **URL:** `/api/tasks/:id/status`
+- **Headers:** `Content-Type: application/json`
+
+```json
+{
+  "status": "done"
+}
+```
+
+---
+
+### 2.6 Upload / Replace Task Image (`POST`)
+
+- **Method:** `POST`
+- **URL:** `/api/tasks/:id/image`
+- **Body:** `multipart/form-data` with required **File** field `image` (`.jpg`, `.jpeg`, `.png`, `.webp`, max `2 MB`).
+
+Returns `200 OK` with the updated task and its new `imageUrl`.
+
+---
+
+### 2.7 Delete a Task (`DELETE`)
+
+- **Method:** `DELETE`
+- **URL:** `/api/tasks/:id`
+
+Deletes the task from SQLite and removes its uploaded image file from disk.
+
+---
+
+### Angular `FormData` + Image Display Example
+
+```ts
+// Upload task with image
+const formData = new FormData();
+formData.append('title', 'Design Login Screen');
+formData.append('priority', 'high');
+formData.append('image', selectedFile); // File from <input type="file">
+
+this.http.post('http://localhost:3000/api/projects/1/tasks', formData).subscribe(res => {
+  console.log(res);
+});
+```
+
+```html
+<!-- Display uploaded image fetched via GET -->
+<img *ngIf="task.imageUrl" [src]="task.imageUrl" [alt]="task.title" />
+```
