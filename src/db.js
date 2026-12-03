@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
+const { hashPassword } = require('./utils/auth');
 
 const dataDir = path.join(__dirname, '..', 'data');
 if (!fs.existsSync(dataDir)) {
@@ -15,6 +16,15 @@ db.exec('PRAGMA foreign_keys = ON;');
 
 // Initialize tables
 db.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    passwordHash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('admin', 'member')),
+    createdAt TEXT NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS projects (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -37,7 +47,26 @@ db.exec(`
     updatedAt TEXT NOT NULL,
     FOREIGN KEY (projectId) REFERENCES projects(id) ON DELETE CASCADE
   );
+
+  CREATE TABLE IF NOT EXISTS comments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    taskId INTEGER NOT NULL,
+    authorName TEXT NOT NULL,
+    body TEXT NOT NULL,
+    createdAt TEXT NOT NULL,
+    FOREIGN KEY (taskId) REFERENCES tasks(id) ON DELETE CASCADE
+  );
 `);
+
+// Seed demo user if users table is empty
+const userCount = db.prepare('SELECT COUNT(*) AS count FROM users').get();
+if (userCount.count === 0) {
+  const now = new Date().toISOString();
+  db.prepare(
+    `INSERT INTO users (name, email, passwordHash, role, createdAt)
+     VALUES (?, ?, ?, ?, ?)`
+  ).run('Demo User', 'demo@taskflow.dev', hashPassword('password123'), 'member', now);
+}
 
 // Seed sample projects if the table is empty
 const projectCount = db.prepare('SELECT COUNT(*) AS count FROM projects').get();
@@ -125,6 +154,19 @@ if (taskCount.count === 0) {
   for (const task of seedTasks) {
     insertTask.run(...task);
   }
+}
+
+// Seed sample comments if the table is empty
+const commentCount = db.prepare('SELECT COUNT(*) AS count FROM comments').get();
+if (commentCount.count === 0) {
+  const now = new Date().toISOString();
+  const insertComment = db.prepare(`
+    INSERT INTO comments (taskId, authorName, body, createdAt)
+    VALUES (?, ?, ?, ?)
+  `);
+
+  insertComment.run(1, 'Demo User', 'Pagination and search filters are working great!', now);
+  insertComment.run(2, 'Demo User', 'Remember to validate file type and 2 MB limit in Angular too.', now);
 }
 
 module.exports = db;

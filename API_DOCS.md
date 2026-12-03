@@ -487,3 +487,87 @@ this.http.post('http://localhost:3000/api/projects/1/tasks', formData).subscribe
 <!-- Display uploaded image fetched via GET -->
 <img *ngIf="task.imageUrl" [src]="task.imageUrl" [alt]="task.title" />
 ```
+
+---
+
+## 3. Comments (Nested Resource)
+
+### 3.1 List Comments on a Task
+- **Method:** `GET`
+- **URL:** `/api/tasks/:taskId/comments`
+- **Full URL:** `http://localhost:3000/api/tasks/1/comments`
+
+### 3.2 Add a Comment to a Task
+- **Method:** `POST`
+- **URL:** `/api/tasks/:taskId/comments`
+- **Headers:** `Content-Type: application/json` (optional `Authorization: Bearer <token>`)
+
+```json
+{
+  "authorName": "Aman",
+  "body": "Looks great! Ready to integrate in Angular."
+}
+```
+*(If you send a valid `Authorization: Bearer <token>` header, `authorName` is optional and defaults to the logged-in user's name.)*
+
+### 3.3 Delete a Comment
+- **Method:** `DELETE`
+- **URL:** `/api/comments/:id`
+
+---
+
+## 4. Authentication (JWT + Angular `HttpInterceptor` Practice)
+
+A demo account is pre-seeded on startup:
+- **Email:** `demo@taskflow.dev`
+- **Password:** `password123`
+
+### 4.1 Register
+- **Method:** `POST`
+- **URL:** `/api/auth/register`
+- **Headers:** `Content-Type: application/json`
+
+```json
+{
+  "name": "Aman",
+  "email": "aman@example.com",
+  "password": "password123"
+}
+```
+Returns `201 Created` with `{ user, token }` (or `409 Conflict` if email already exists).
+
+### 4.2 Login
+- **Method:** `POST`
+- **URL:** `/api/auth/login`
+- **Headers:** `Content-Type: application/json`
+
+```json
+{
+  "email": "demo@taskflow.dev",
+  "password": "password123"
+}
+```
+Returns `200 OK` with `{ user, token }` (or `401 Unauthorized` on invalid credentials).
+
+### 4.3 Get Current User Profile (Protected Route)
+- **Method:** `GET`
+- **URL:** `/api/auth/me`
+- **Headers:** `Authorization: Bearer <your-jwt-token>`
+
+Returns `200 OK` with `{ id, name, email, role, createdAt }` (or `401 Unauthorized` if token is missing/invalid).
+
+### Angular `HttpInterceptor` Example
+
+```ts
+import { HttpInterceptorFn } from '@angular/common/http';
+
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    req = req.clone({
+      setHeaders: { Authorization: `Bearer ${token}` },
+    });
+  }
+  return next(req);
+};
+```
