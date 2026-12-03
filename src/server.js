@@ -16,7 +16,14 @@ app.get('/', (req, res) => {
     success: true,
     message: 'TaskFlow API is running',
     docs: 'See API_DOCS.md or import postman_collection.json',
-    endpoints: ['GET /api/projects'],
+    endpoints: [
+      'GET /api/projects',
+      'GET /api/projects/:id',
+      'POST /api/projects',
+      'PUT /api/projects/:id',
+      'PATCH /api/projects/:id',
+      'DELETE /api/projects/:id',
+    ],
   });
 });
 

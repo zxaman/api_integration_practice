@@ -46,8 +46,13 @@ On first run, it automatically creates a local SQLite database (`data/taskflow.d
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/projects` | List all projects (supports `search`, `status`, `sort`, `page`, `limit`) |
+| `GET` | `/api/projects/:id` | Get a single project by ID |
+| `POST` | `/api/projects` | Create a new project |
+| `PUT` | `/api/projects/:id` | Full update of an existing project |
+| `PATCH` | `/api/projects/:id` | Partial update of an existing project |
+| `DELETE` | `/api/projects/:id` | Delete a project by ID |
 
-*(More endpoints — `POST`, `PUT`, `PATCH`, `DELETE`, Tasks, and Image Upload — will be added step by step.)*
+*(Next phase: Tasks CRUD + Image Upload & Validation with `multipart/form-data`.)*
 
 ---
 
