@@ -36,6 +36,8 @@ On first run, it automatically creates a local SQLite database (`data/taskflow.d
 
 ## Documentation & Postman
 
+- **Interactive Swagger UI:** Open `http://localhost:3000/api-docs` in your browser to inspect schemas and test every endpoint live (including Bearer token auth and image uploads).
+- **Raw OpenAPI 3.0 Spec:** `http://localhost:3000/api-docs.json`
 - **Full API Reference:** See [`API_DOCS.md`](./API_DOCS.md) for every endpoint's URL, method, query parameters, fields, validation rules, and example responses.
 - **Postman Collection:** Import [`postman_collection.json`](./postman_collection.json) into Postman to test all available endpoints right away.
 
