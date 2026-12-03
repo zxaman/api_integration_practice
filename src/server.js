@@ -1,5 +1,7 @@
 const express = require('express');
 const cors = require('cors');
+const swaggerUi = require('swagger-ui-express');
+const openApiSpec = require('./swagger');
 const authRouter = require('./routes/auth');
 const projectsRouter = require('./routes/projects');
 const tasksRouter = require('./routes/tasks');
@@ -17,11 +19,17 @@ app.use(express.json());
 // Serve uploaded task images statically (GET /uploads/<filename>)
 app.use('/uploads', express.static(uploadsDir));
 
+// Interactive Swagger UI & raw OpenAPI spec
+app.get('/api-docs.json', (req, res) => res.json(openApiSpec));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
+
 // Health check
 app.get('/', (req, res) => {
   res.json({
     success: true,
     message: 'TaskFlow API is running',
+    swaggerUi: '/api-docs',
+    openApiJson: '/api-docs.json',
     docs: 'See API_DOCS.md or import postman_collection.json',
     endpoints: [
       'POST /api/auth/register',
