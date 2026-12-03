@@ -422,6 +422,7 @@ Returns `200 OK` with the task object including `imageUrl`.
 
 - **Method:** `PUT`
 - **URL:** `/api/tasks/:id`
+- **Full URL:** `http://localhost:3000/api/tasks/1`
 - **Headers:** `Content-Type: application/json`
 
 ```json
@@ -440,6 +441,7 @@ Returns `200 OK` with the task object including `imageUrl`.
 
 - **Method:** `PATCH`
 - **URL:** `/api/tasks/:id/status`
+- **Full URL:** `http://localhost:3000/api/tasks/1/status`
 - **Headers:** `Content-Type: application/json`
 
 ```json
@@ -454,6 +456,7 @@ Returns `200 OK` with the task object including `imageUrl`.
 
 - **Method:** `POST`
 - **URL:** `/api/tasks/:id/image`
+- **Full URL:** `http://localhost:3000/api/tasks/1/image`
 - **Body:** `multipart/form-data` with required **File** field `image` (`.jpg`, `.jpeg`, `.png`, `.webp`, max `2 MB`).
 
 Returns `200 OK` with the updated task and its new `imageUrl`.
@@ -464,6 +467,7 @@ Returns `200 OK` with the updated task and its new `imageUrl`.
 
 - **Method:** `DELETE`
 - **URL:** `/api/tasks/:id`
+- **Full URL:** `http://localhost:3000/api/tasks/1`
 
 Deletes the task from SQLite and removes its uploaded image file from disk.
 
@@ -500,6 +504,7 @@ this.http.post('http://localhost:3000/api/projects/1/tasks', formData).subscribe
 ### 3.2 Add a Comment to a Task
 - **Method:** `POST`
 - **URL:** `/api/tasks/:taskId/comments`
+- **Full URL:** `http://localhost:3000/api/tasks/1/comments`
 - **Headers:** `Content-Type: application/json` (optional `Authorization: Bearer <token>`)
 
 ```json
@@ -513,6 +518,7 @@ this.http.post('http://localhost:3000/api/projects/1/tasks', formData).subscribe
 ### 3.3 Delete a Comment
 - **Method:** `DELETE`
 - **URL:** `/api/comments/:id`
+- **Full URL:** `http://localhost:3000/api/comments/1`
 
 ---
 
@@ -525,6 +531,7 @@ A demo account is pre-seeded on startup:
 ### 4.1 Register
 - **Method:** `POST`
 - **URL:** `/api/auth/register`
+- **Full URL:** `http://localhost:3000/api/auth/register`
 - **Headers:** `Content-Type: application/json`
 
 ```json
@@ -539,6 +546,7 @@ Returns `201 Created` with `{ user, token }` (or `409 Conflict` if email already
 ### 4.2 Login
 - **Method:** `POST`
 - **URL:** `/api/auth/login`
+- **Full URL:** `http://localhost:3000/api/auth/login`
 - **Headers:** `Content-Type: application/json`
 
 ```json
@@ -552,6 +560,7 @@ Returns `200 OK` with `{ user, token }` (or `401 Unauthorized` on invalid creden
 ### 4.3 Get Current User Profile (Protected Route)
 - **Method:** `GET`
 - **URL:** `/api/auth/me`
+- **Full URL:** `http://localhost:3000/api/auth/me`
 - **Headers:** `Authorization: Bearer <your-jwt-token>`
 
 Returns `200 OK` with `{ id, name, email, role, createdAt }` (or `401 Unauthorized` if token is missing/invalid).

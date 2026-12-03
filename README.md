@@ -37,52 +37,61 @@ On first run, it automatically creates a local SQLite database (`data/taskflow.d
 
 ---
 
-## Documentation & Postman
+## How to Open the Documentation
 
-- **Interactive Swagger UI:** Open `http://localhost:3000/api-docs` in your browser to inspect schemas and test every endpoint live (including Bearer token auth and image uploads).
-- **Raw OpenAPI 3.0 Spec:** `http://localhost:3000/api-docs.json`
-- **Full API Reference:** See [`API_DOCS.md`](./API_DOCS.md) for every endpoint's URL, method, query parameters, fields, validation rules, and example responses.
-- **Postman Collection:** Import [`postman_collection.json`](./postman_collection.json) into Postman to test all available endpoints right away.
+1. **Interactive Browser Docs (Swagger UI)** — *Easiest way to view & test all APIs*
+   - First start the server in your terminal:
+     ```bash
+     npm install
+     npm start
+     ```
+   - Then open your browser and go to:
+     - **Swagger UI:** `http://localhost:3000/api-docs`
+     - **OpenAPI JSON:** `http://localhost:3000/api-docs.json`
+2. **Markdown Documentation**
+   - Open [`API_DOCS.md`](./API_DOCS.md) directly on GitHub or in VS Code (press `Ctrl+Shift+V` / `Cmd+Shift+V` in VS Code to preview).
+3. **Postman Collection**
+   - Open Postman → click **Import** → select [`postman_collection.json`](./postman_collection.json) from this folder. All URLs (`http://localhost:3000/...`) and request bodies are pre-configured.
 
 ---
 
-## Currently Implemented Endpoints
+## Complete API URLs (`http://localhost:3000`)
 
 ### Authentication (JWT / Bearer Token)
-| Method | Endpoint | Description |
+| Method | Complete URL | Description |
 | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | Register a new user and receive a JWT token |
-| `POST` | `/api/auth/login` | Log in and receive a JWT token (demo: `demo@taskflow.dev` / `password123`) |
-| `GET` | `/api/auth/me` | **Protected** — Get logged-in user profile (`Authorization: Bearer <token>`) |
+| `POST` | `http://localhost:3000/api/auth/register` | Register a new user and receive a JWT token |
+| `POST` | `http://localhost:3000/api/auth/login` | Log in and receive a JWT token (demo: `demo@taskflow.dev` / `password123`) |
+| `GET` | `http://localhost:3000/api/auth/me` | **Protected** — Get logged-in user profile (`Authorization: Bearer <token>`) |
 
 ### Projects
-| Method | Endpoint | Description |
+| Method | Complete URL | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/projects` | List all projects (supports `search`, `status`, `sort`, `page`, `limit`) |
-| `GET` | `/api/projects/:id` | Get a single project by ID |
-| `POST` | `/api/projects` | Create a new project |
-| `PUT` | `/api/projects/:id` | Full update of an existing project |
-| `PATCH` | `/api/projects/:id` | Partial update of an existing project |
-| `DELETE` | `/api/projects/:id` | Delete a project by ID |
+| `GET` | `http://localhost:3000/api/projects` | List all projects (supports `?search=&status=&sort=&page=&limit=`) |
+| `GET` | `http://localhost:3000/api/projects/1` | Get a single project by ID (`:id`) |
+| `POST` | `http://localhost:3000/api/projects` | Create a new project |
+| `PUT` | `http://localhost:3000/api/projects/1` | Full update of an existing project (`:id`) |
+| `PATCH` | `http://localhost:3000/api/projects/1` | Partial update of an existing project (`:id`) |
+| `DELETE` | `http://localhost:3000/api/projects/1` | Delete a project by ID (`:id`) |
 
 ### Tasks & Image Upload
-| Method | Endpoint | Description |
+| Method | Complete URL | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/projects/:projectId/tasks` | List tasks for a project (supports `search`, `status`, `priority`, `sort`, `page`, `limit`) |
-| `POST` | `/api/projects/:projectId/tasks` | Create a task (`application/json` or `multipart/form-data` with optional `image`) |
-| `GET` | `/api/tasks/:id` | Get a single task by ID (includes `imageUrl`) |
-| `PUT` | `/api/tasks/:id` | Full update of a task |
-| `PATCH` | `/api/tasks/:id/status` | Quick partial update of a task's `status` |
-| `POST` | `/api/tasks/:id/image` | Upload or replace a task's image (`multipart/form-data`, `.jpg/.jpeg/.png/.webp`, max 2 MB) |
-| `DELETE` | `/api/tasks/:id` | Delete a task (and its uploaded image file) |
-| `GET` | `/uploads/:filename` | Serve an uploaded image directly (use `task.imageUrl` in `<img [src]="task.imageUrl">`) |
+| `GET` | `http://localhost:3000/api/projects/1/tasks` | List tasks for a project (`:projectId`) |
+| `POST` | `http://localhost:3000/api/projects/1/tasks` | Create a task (`application/json` or `multipart/form-data` with optional `image`) |
+| `GET` | `http://localhost:3000/api/tasks/1` | Get a single task by ID (`:id`, includes `imageUrl`) |
+| `PUT` | `http://localhost:3000/api/tasks/1` | Full update of a task (`:id`) |
+| `PATCH` | `http://localhost:3000/api/tasks/1/status` | Quick partial update of a task's `status` (`:id`) |
+| `POST` | `http://localhost:3000/api/tasks/1/image` | Upload or replace a task's image (`multipart/form-data`, `.jpg/.jpeg/.png/.webp`, max 2 MB) |
+| `DELETE` | `http://localhost:3000/api/tasks/1` | Delete a task and its uploaded image file (`:id`) |
+| `GET` | `http://localhost:3000/uploads/<filename>` | Serve an uploaded image directly (use `task.imageUrl` in `<img [src]="task.imageUrl">`) |
 
 ### Comments
-| Method | Endpoint | Description |
+| Method | Complete URL | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/tasks/:taskId/comments` | List comments on a task |
-| `POST` | `/api/tasks/:taskId/comments` | Add a comment to a task (uses logged-in user if Bearer token is sent) |
-| `DELETE` | `/api/comments/:id` | Delete a comment by ID |
+| `GET` | `http://localhost:3000/api/tasks/1/comments` | List comments on a task (`:taskId`) |
+| `POST` | `http://localhost:3000/api/tasks/1/comments` | Add a comment to a task (uses logged-in user if Bearer token is sent) |
+| `DELETE` | `http://localhost:3000/api/comments/1` | Delete a comment by ID (`:id`) |
 
 ---
 
