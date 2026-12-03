@@ -1,0 +1,54 @@
+{
+  "info": {
+    "name": "TaskFlow API (Angular Practice)",
+    "description": "Postman collection for testing TaskFlow API endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "GET All Projects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/projects",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "projects"]
+            },
+            "description": "Fetch all projects with default pagination."
+          }
+        },
+        {
+          "name": "GET Projects (Filtered & Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/projects?status=active&search=angular&sort=name&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "projects"],
+              "query": [
+                { "key": "status", "value": "active" },
+                { "key": "search", "value": "angular" },
+                { "key": "sort", "value": "name" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "description": "Fetch projects using query parameters (search, status, sort, page, limit)."
+          }
+        }
+      ]
+    }
+  ]
+}
